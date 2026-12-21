@@ -6,7 +6,7 @@ defmodule NervesQEMU.MixProject do
   use Mix.Project
 
   @version "0.1.0"
-  @source_url "https://github.com/nerves-project/nerves_qemu"
+  @source_url "https://github.com/lawik/nerves_qemu"
 
   def project do
     [
@@ -15,9 +15,12 @@ defmodule NervesQEMU.MixProject do
       elixir: "~> 1.15",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
+      name: "NervesQEMU",
       description: "Run Nerves firmware in QEMU from Mix and from ExUnit",
       package: package(),
-      docs: docs()
+      docs: docs(),
+      aliases: aliases(),
+      dialyzer: dialyzer()
     ]
   end
 
@@ -26,20 +29,54 @@ defmodule NervesQEMU.MixProject do
   end
 
   def cli do
-    [preferred_envs: %{docs: :docs, "hex.build": :docs, "hex.publish": :docs}]
+    [preferred_envs: [precommit: :test]]
   end
 
   defp deps do
     [
-      {:nstandard, "~> 0.5", runtime: false},
       {:interactive_cmd, "~> 0.1.4"},
-      {:ex_doc, "~> 0.34", only: :docs, runtime: false}
+      {:nstandard, "~> 0.5", only: [:dev, :test], runtime: false},
+      {:ex_doc, "~> 0.40", only: [:dev, :test], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:spellweaver, "~> 0.1.8", only: [:dev, :test], runtime: false}
+    ]
+  end
+
+  defp aliases do
+    [
+      check: [
+        "hex.audit",
+        "compile --warnings-as-errors --force",
+        "format --check-formatted",
+        "credo --strict",
+        "deps.unlock --check-unused",
+        "spellweaver.check",
+        "dialyzer"
+      ],
+      precommit: [
+        "hex.audit",
+        "compile --warnings-as-errors --force",
+        "format",
+        "credo --strict",
+        "deps.unlock --unused",
+        "spellweaver.check",
+        "dialyzer",
+        "test"
+      ]
+    ]
+  end
+
+  defp dialyzer do
+    [
+      plt_add_apps: [:mix],
+      ignore_warnings: ".dialyzer_ignore.exs"
     ]
   end
 
   defp package do
     [
-      files: ["CHANGELOG.md", "LICENSES", "README.md", "lib", "mix.exs", "priv"],
+      files: ["CHANGELOG.md", "LICENSE.md", "README.md", "lib", "mix.exs", "priv"],
       licenses: ["Apache-2.0"],
       links: %{"GitHub" => @source_url}
     ]

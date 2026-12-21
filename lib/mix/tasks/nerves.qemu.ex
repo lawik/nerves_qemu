@@ -120,6 +120,25 @@ defmodule Mix.Tasks.Nerves.Qemu do
   end
 
   defp start(opts, positional, qemu_args) do
+    firmware = firmware(positional)
+    name = name(opts)
+    dir = Path.expand(opts[:image_dir] || Path.join(Project.devices_dir(), name))
+    image = image(dir, name, firmware, opts)
+
+    if not Keyword.get(opts, :prepare, false) do
+      qemu = qemu(image.machine.arch)
+      command_opts = command_opts(image, name, opts, qemu_args)
+      args = Command.args(image.machine, command_opts)
+
+      if Keyword.get(opts, :print, false) do
+        Mix.shell().info(Command.to_shell(qemu, args))
+      else
+        boot(qemu, args, name, command_opts)
+      end
+    end
+  end
+
+  defp firmware(positional) do
     firmware =
       case positional do
         [] -> Project.firmware_path()
@@ -137,25 +156,13 @@ defmodule Mix.Tasks.Nerves.Qemu do
       """)
     end
 
-    name = name(opts)
-    dir = Path.expand(opts[:image_dir] || Path.join(Project.devices_dir(), name))
-    image = image(dir, name, firmware, opts)
+    firmware
+  end
 
-    if not Keyword.get(opts, :prepare, false) do
-      qemu =
-        case Host.qemu(image.machine.arch) do
-          {:ok, qemu} -> qemu
-          {:error, message} -> Mix.raise(message)
-        end
-
-      command_opts = command_opts(image, name, opts, qemu_args)
-      args = Command.args(image.machine, command_opts)
-
-      if Keyword.get(opts, :print, false) do
-        Mix.shell().info(Command.to_shell(qemu, args))
-      else
-        boot(qemu, args, name, command_opts)
-      end
+  defp qemu(arch) do
+    case Host.qemu(arch) do
+      {:ok, qemu} -> qemu
+      {:error, message} -> Mix.raise(message)
     end
   end
 

@@ -22,6 +22,7 @@ defmodule NervesQEMU.Host do
   end
 
   @doc false
+  @spec accel(String.t(), String.t(), {atom(), atom()}, (-> boolean())) :: accel()
   def accel(guest_arch, host_arch, os, kvm?) do
     cond do
       guest_arch != host_arch -> :tcg
