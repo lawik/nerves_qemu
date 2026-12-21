@@ -1,0 +1,8 @@
+/_build/
+/deps/
+/doc/
+/tmp/
+erl_crash.dump
+*.ez
+*.img
+*.qcow2
