@@ -31,6 +31,7 @@ defmodule NervesQEMU.MixProject do
 
   defp deps do
     [
+      {:nstandard, "~> 0.5", runtime: false},
       {:interactive_cmd, "~> 0.1.4"},
       {:ex_doc, "~> 0.34", only: :docs, runtime: false}
     ]
